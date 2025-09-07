@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sabzifresh - Online Vegetable Store</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f8f8f8; }
+    
+    header {
+      background: #f1e544; 
+      color: #fff; 
+      padding: 10px 20px; 
+      display: flex; 
+      flex-direction: column;
+    }
+    .top-header {
+      color: green;
+      width: 100%;
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center;
+      position: relative;
+    }
+    header h1 { font-size: 30px; margin: 0; }
+    nav { display: flex; gap: px; align-items: center; }
+    nav a, .cart-btn { 
+      color: #000000; 
+      text-decoration: none; 
+      font-size: 12px; 
+      padding: 3px 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+    nav a:hover, .cart-btn:hover { background: rgb(4, 255, 0); }
+    .hamburger { display: none; font-size: 20px; cursor: pointer; color: #fff; }
+
+    /* Search Bar */
+    .search-bar {
+      text-align: center;
+      margin: 15px 0;
+      position: relative;
+    }
+    .search-bar input {
+      width: 400px;
+      height: 25px;
+      padding: 5px;
+      border-radius: 4px;
+      border: 1px solid #000000;
+      font-size: 13px;
+    }
+    .search-suggestions {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      border: 1px solid #ccc;
+      width: 240px;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+    }
+    .search-suggestions div {
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .search-suggestions div img {
+      width: 25px; height: 25px; margin-right: 8px; border-radius: 4px;
+    }
+    .search-suggestions div:hover { background: #f0f0f0; }
+
+    /* Clock */
+    .clock {
+      margin-bottom: 10px;
+      color: #000000;
+      font-size: 25px;
+      text-align: center;
+    }
+
+    /* Announcement Bar */
+    .announcement { background: #ff0000; color: #ffd900; padding: 8px; text-align: center; font-size: 20px; font-weight: bold;}
+    .announcement span { display: none; }
+    .announcement span.active { display: inline; }
+
+    .banner {
+      margin-top: 60px;
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  position: relative;
+}
+.banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+    /* Vegetables Ribbon Label */
+    .veg-label {
+      background: #28a745;
+      color: #ffffff;
+      font-size: 35px;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      margin: 0;
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+    }
+    .veg-label span {
+      display: inline-block;
+      padding: 0 12px;
+    }
+
+    /* Products */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 35px;
+      padding: 20px;
+      justify-items: center;
+    }
+    .product {
+      border: 1px solid #ddd; background: #fff; border-radius: 8px;
+      padding: 12px; text-align: center; width: 100%; max-width: 250px;
+    }
+    .product img { width: 100%; height: 130px; object-fit: cover; border-radius: 6px; }
+    .rate { color: #27ae60; margin: 5px 0; font-size: 13px; }
+    .variations button { margin: 2px; padding: 3px 6px; border: 1px solid #27ae60; background: #fff; cursor: pointer; font-size: 12px; border-radius: 4px; }
+    .variations button:hover { background: #27ae60; color: #fff; }
+    .quantity { margin: 5px 0; }
+    .quantity button { padding: 3px 7px; margin: 0 2px; cursor: pointer; }
+    .product-price { font-weight: bold; margin: 6px 0; }
+    .add-cart { background: #27ae60; color: white; border: none; padding: 7px 12px; cursor: pointer; border-radius: 4px; font-size: 13px; width: 100%; }
+    .add-cart:hover { background: #219150; }
+
+    /* Cart */
+    .cart { position: fixed; top: 0; right: -400px; width: 350px; height: 100%; background: #fff; box-shadow: -2px 0 5px rgba(0,0,0,0.2); transition: right 0.3s; padding: 15px; overflow-y: auto; z-index: 2000; }
+    .cart.open { right: 0; }
+    .cart h2 { font-size: 16px; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    .close-cart { cursor: pointer; color: red; font-weight: bold; font-size: 18px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; border-bottom: 1px solid #ddd; padding-bottom: 5px; font-size: 13px; }
+    .cart-item img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; margin-right: 6px; }
+    .cart-item span { flex: 1; }
+    .cart-item button { background: red; color: #fff; border: none; cursor: pointer; padding: 3px 6px; border-radius: 4px; }
+    .cart-total { margin-top: 12px; font-weight: bold; font-size: 14px; text-align: right; }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      nav { display: none; flex-direction: column; background: #27ae60; position: absolute; top: 50px; right: 0; width: 50%; padding: 10px; }
+      nav.show { display: flex; }
+      .hamburger { display: block; }
+      .products { grid-template-columns: repeat(2, 1fr); }
+      .search-bar input { width: 80%; }
+    }
+    @media (max-width: 480px) {
+      .products { grid-template-columns: 1fr; }
+    }
+        .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 50px;
+    }
+    .logo-container img {
+      height: 100px;   /* adjust size */
+      width: auto;    /* keeps proportion */
+    }
+
+    header {
+  position: relative;
+  text-align: center;
+  padding-top: 10px;
+}
+
+#clock {
+  position: absolute;
+  top: 5px;
+  left: 48.3%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+#clock div:first-child {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+#clock div:last-child {
+  font-size: 16px;
+}
+#nav{
+  margin-right: 50px;
+}
+#nav .Home{
+  font-size: large;
+  margin-right: 20px;
+  border-radius: 10px;
+}
+#nav .About{
+  font-size: large;
+  margin-right: 20px;
+  border-radius: 10px;
+}
+#nav .Contact{
+  font-size: large;
+  margin-right: 20px;
+  border-radius: 10px;
+}
+#nav .Reviews{
+  font-size: large;
+  margin-right: 20px;
+  border-radius: 10px;
+} 
+
+#nav .order{
+  font-size: large;
+  margin-right: 20px;
+  border-radius: 10px;
+} 
+
+.cart-btn{
+  border: 0px;
+  font-size: large;
+  border-radius: 10px;
+}
+
+.announcement {
+  width: 100%;
+  background: #28a745; /* keep your own color */
+  color: white;
+  font-weight: bold;
+  padding: 8px 0;
+  overflow: hidden;
+  position: relative;
+  white-space: nowrap;
+}
+
+.marquee {
+  display: inline-block;
+  padding-left: 100%; /* start off screen */
+  animation: scrollText 12s linear infinite;
+}
+.marquee1 {
+  display: inline-block;
+  padding-left: 100%; /* start off screen */
+  animation: scrollText 15s linear infinite;
+}
+.marquee2 {
+  display: inline-block;
+  padding-left: 100%; /* start off screen */
+  animation: scrollText 15s linear infinite;
+}
+
+@keyframes scrollText {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Announcement Bar Fixed */
+.announcement {
+  width: 100%;
+  background: #28a745; /* your color */
+  color: white;
+  font-weight: bold;
+  padding: 8px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  position: fixed; /* fix at top */
+  top: 0;
+  left: 0;
+  z-index: 1001;
+}
+
+/* Header Fixed Below Announcement */
+header {
+  position: fixed; /* fix header below announcement */
+  top: 40px; /* height of announcement bar */
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding-top: 10px;
+  background: #f1e544; /* your header color */
+  z-index: 1000;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Add spacing below fixed elements so content doesn't hide behind them */
+body {
+  padding-top: 110px; /* announcement + header height */
+}
+
+.footer {
+  background: #222;
+  color: #ccc;
+  padding: 40px 20px 20px;
+  font-size: 14px;
+}
+
+.footer-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 30px;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.footer-section h3,
+.footer-section h4 {
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.footer-section p,
+.footer-section li,
+.footer-section a {
+  margin: 6px 0;
+  color: #ccc;
+  text-decoration: none;
+}
+
+.footer-section a:hover {
+  color: #27ae60;
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.newsletter-form input {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+}
+
+.newsletter-form button {
+  padding: 8px 12px;
+  border: none;
+  background: #27ae60;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.newsletter-form button:hover {
+  background: #219150;
+}
+
+.footer-bottom {
+  text-align: center;
+  margin-top: 30px;
+  border-top: 1px solid #444;
+  padding-top: 15px;
+  font-size: 13px;
+  color: #888;
+}
+
+.location-bar {
+  margin-top: 50px;
+  background: #27ae60;
+  padding: 10px 20px;
+  text-align: center;
+  width: 100%;
+  position: relative;
+  z-index: 2000;
+  color: white;
+  font-weight: bold;
+}
+
+.location-bar label {
+  margin-right: 10px;
+}
+
+.location-bar select {
+  padding: 6px 12px;
+  border-radius: 5px;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#deliveryCharge {
+  margin-left: 20px;
+  font-size: 14px;
+}
+
+#checkoutBtn {
+  background: #27ae60;
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 5px;
+  font-size: 15px;
+  width: 100%;
+  margin-top: 10px;
+  cursor: pointer;
+}
+#checkoutBtn:hover {
+  background: #219150;
+}
+
+#cart-total{
+margin-right: 79.5%;
+}
+
+ </style>
+</head>
+<body>
+  
+
+  <div class="announcement">
+    <div class="marquee">
+      Fresh vegetables at your doorstep 
+      <div class="marquee1">
+        Free delivery upto 1000/-
+      </div>
+      <div class="marquee2">
+        Sabzifresh
+      </div>
+    </div>
+  </div>  
+<!-- Location Dropdown Bar -->
+<div class="location-bar">
+  <label for="locationSelect">Choose Location:</label>
+  <select id="locationSelect">
+    <option value="">-- Select Area --</option>
+    <option value="50">F.B Area Block 1</option>
+    <option value="50">F.B Area Block 2</option>
+    <option value="50">F.B Area Block 3</option>
+    <option value="100">F.B Area Block 4</option>
+    <option value="150">F.B Area Block 5</option>
+    <option value="160">F.B Area Block 6</option>
+    <option value="100">F.B Area Block 7</option>
+    <option value="50">F.B Area Block 8</option>
+    <option value="100">F.B Area Block 9</option>
+    <option value="200">F.B Area Block 10</option>
+    <option value="200">F.B Area Block 11</option>
+    <option value="200">F.B Area Block 12</option>
+    <option value="230">F.B Area Block 13</option>
+    <option value="120">F.B Area Block 14</option>
+    <option value="120">F.B Area Block 15</option>
+    <option value="150">F.B Area Block 16</option>
+    <option value="150">F.B Area Block 17</option>
+    <option value="150">F.B Area Block 18</option>
+    <option value="150">F.B Area Block 19</option>
+    <option value="150">F.B Area Block 20</option>
+  </select>
+
+  <span id="deliveryCharge">Delivery Charges: --</span>
+</div>
+
+
+  <header>
+    <div class="top-header">
+      <div class="logo-container">
+        <img src="sabzi logo.png" alt="Sabzifresh Logo">
+      </div>
+      <nav id="nav">
+        <a href="home.html" class="Home">Home</a>
+        <a href="about.html" class="About">About</a>
+        <a href="contact.html" class="Contact">Contact</a>
+        <a href="review.html" class="Reviews">Reviews</a>
+        <a href="make order.html" class="order">Order</a>
+        <button class="cart-btn" onclick="toggleCart()">🛒(<span id="cart-count">0</span>)</button>
+      </nav>
+      <span class="hamburger">☰</span>
+    </div>
+    <div class="clock" id="clock"></div>
+  </header>
+
+<!-- Sliding Banner -->
+<div class="banner">
+  <img id="banner-img" src="banner.png" alt="Vegetable Banner">
+</div>
+
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search ">
+    <div class="search-suggestions" id="suggestions"></div>
+  </div>
+
+  <!-- Vegetables Label -->
+  <div class="veg-label"><span>Vegetables</span></div>
+
+  <section class="products" id="products"></section>
+
+<!-- Cart -->
+<div class="cart" id="cart">
+  <h2>Your Cart <span class="close-cart" onclick="toggleCart()">✖</span></h2>
+  <div id="cart-items"></div>
+  <div class="cart-total" id="cart-total">Total: Rs 0</div>
+  <div class="cart-dc" id="cart-dc">Delivery Charges: Rs 0</div>
+  <div class="cart-final" id="cart-final">Grand Total: Rs 0</div>
+  <a href="guestcheckout.html"><button id="checkoutBtn" style="margin-top:10px; background:#27ae60; color:#fff; padding:8px 12px; border:none; border-radius:5px; cursor:pointer;">Checkout</button>
+</a>
+</div>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <!-- About -->
+      <div class="footer-section">
+        <h3>Sabzifresh</h3>
+        <p>Fresh vegetables delivered to your doorstep. Quality you can trust, prices you’ll love.</p>
+      </div>
+  
+      <!-- Quick Links -->
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="home.html">Home</a></li>
+          <li><a href="contact.html">contact</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="review.html">review</a></li>
+          <li><a href="review.html">order</a></li>
+        </ul>
+      </div>
+  
+      <!-- Contact -->
+      <div class="footer-section">
+        <h4>Contact Us</h4>
+        <p>Email: support@sabzifresh.com</p>
+        <p>Phone: 0310-8759124</p>
+        <p>location: .F.B area Karachi, Pakistan</p>
+      </div>
+  
+      <!-- Newsletter -->
+      <div class="footer-section">
+        <h4>Newsletter</h4>
+        <p>Subscribe for fresh offers & discounts!</p>
+        <form class="newsletter-form">
+          <input type="email" placeholder="Enter your email" required>
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+  
+    <div class="footer-bottom">
+      <p>© 2025 Sabzifresh. All rights reserved.</p>
+    </div>
+  </footer>
+  
+
+  <script>
+    const products = [
+      { name: "Onion", rate: 100, img: "3.png" },
+      { name: "Tomato", rate: 80, img: "2.png" },
+      { name: "Potato", rate: 120, img: "1.png" },
+      { name: "Garlic(Desi)", rate: 150, img: "6.png" },
+      { name: "Garlic(China)", rate: 150, img: "4.png" },
+      { name: "Peeled Garlic", rate: 90, img: "7.png" },
+      { name: "Ginger", rate: 60, img: "5.png" },
+      { name: "Green Onion", rate: 140, img: "19.png" },
+      { name: "Green Chilli(Small)", rate: 110, img: "8.png" },
+      { name: "Green Chilli(Meduim)", rate: 110, img: "9.png" },
+      { name: "Green Chilli(Large)", rate: 110, img: "10.png" },
+      { name: "Capsicum", rate: 110, img: "11.png" },
+      { name: "Lemon", rate: 110, img: "14.png" },
+      { name: "Mint", rate: 110, img: "12.png" },
+      { name: "Coriander", rate: 110, img: "13.png" },
+      { name: "Lettuce", rate: 110, img: "33.png" },
+      { name: "Curry Leaves", rate: 110, img: "32.png" },
+      { name: "Cucumber", rate: 110, img: "17.png" },
+      { name: "Cauliflower", rate: 110, img: "16.png" },
+      { name: "Cabbage", rate: 110, img: "15.png" },
+      { name: "Spinach", rate: 110, img: "29.png" },
+      { name: "Eggplant", rate: 110, img: "28.png" },
+      { name: "Bottle Gourd", rate: 110, img: "30.png" },
+      { name: "Ridge Gourd", rate: 110, img: "20.png" },
+      { name: "Bitter Gourd", rate: 110, img: "24.png" },
+      { name: "Round Gourd", rate: 110, img: "23.png" },
+      { name: "Lady Finger", rate: 110, img: "22.png" },
+      { name: "Taro", rate: 110, img: "21.png" },
+      { name: "Cluster Bean(Gawar Phali)", rate: 110, img: "34.png" },
+      { name: "Beetroot", rate: 110, img: "27.png" },
+      { name: "Corn", rate: 110, img: "25.png" },
+      { name: "Carrot", rate: 110, img: "18.png" },
+      { name: "Radish", rate: 110, img: "26.png" },
+      { name: "Sweet Potato", rate: 110, img: "35.png" },
+      { name: "Peas", rate: 110, img: "31.png" },
+      { name: "Turnip(Shaljam)", rate: 110, img: "36.png" },
+      { name: "Black-eyed Peas(Lobia)", rate: 110, img: "37.png" },
+      { name: "Fenugreek(Methi)", rate: 110, img: "38.png" },
+      // add the rest here...
+    ];
+
+    const variations = [0.5, 1, 2];
+    const productContainer = document.getElementById("products");
+    const cart = document.getElementById("cart");
+    const cartItems = document.getElementById("cart-items");
+    const cartTotal = document.getElementById("cart-total");
+    const cartCount = document.getElementById("cart-count");
+    const search = document.getElementById("search");
+    const suggestions = document.getElementById("suggestions");
+
+    let cartData = [];
+
+    // Render products
+    function renderProducts(list) {
+      productContainer.innerHTML = "";
+      list.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <div class="rate">Rate: Rs ${p.rate}/kg</div>
+          <div class="variations" id="var-${i}"></div>
+          <div class="quantity">
+            <button onclick="changeQty(${i}, -1)">-</button>
+            <span id="qty-${i}">1</span>
+            <button onclick="changeQty(${i}, 1)">+</button>
+          </div>
+          <div class="product-price" id="price-${i}">Rs ${p.rate}</div>
+          <button class="add-cart" onclick="addToCart(${i})">Add to Cart</button>
+        `;
+        productContainer.appendChild(div);
+
+        const varDiv = div.querySelector(`#var-${i}`);
+        variations.forEach(v => {
+          const btn = document.createElement("button");
+          btn.textContent = v + "kg";
+          btn.onclick = () => selectVariation(i, v);
+          varDiv.appendChild(btn);
+        });
+
+        p.selectedVar = 1;
+        p.qty = 1;
+      });
+    }
+    renderProducts(products);
+
+    function selectVariation(i, v) {
+      products[i].selectedVar = v;
+      updatePrice(i);
+    }
+    function changeQty(i, change) {
+      if (products[i].qty + change > 0) {
+        products[i].qty += change;
+        document.getElementById(`qty-${i}`).textContent = products[i].qty;
+        updatePrice(i);
+      }
+    }
+    function updatePrice(i) {
+      const price = products[i].rate * products[i].selectedVar * products[i].qty;
+      document.getElementById(`price-${i}`).textContent = "Rs " + price;
+    }
+    function addToCart(i) {
+      const p = products[i];
+      const price = p.rate * p.selectedVar * p.qty;
+      cartData.push({ ...p, price });
+      renderCart();
+      toggleCart(true);
+    }
+    function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+  cartData.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "cart-item";
+    const price = item.rate * item.selectedVar * item.qty;
+    total += price;
+    row.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <span>${item.name} (${item.selectedVar}kg × ${item.qty}) = Rs ${price}</span>
+      <button onclick="removeFromCart(${index})">Delete</button>
+    `;
+    cartItems.appendChild(row);
+  });
+
+  // update totals
+  cartTotal.textContent = "Total: Rs " + total;
+
+  // use selected location charge
+  const dc = Number(locationSelect.value) || 0;
+  document.getElementById("cart-dc").textContent = 
+    dc ? `Delivery Charges: Rs ${dc}` : "Delivery Charges: --";
+
+  document.getElementById("cart-grand").textContent = 
+    "Grand Total: Rs " + (total + dc);
+
+  cartCount.textContent = cartData.length;
+}
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  const total = cartData.reduce((sum, item) => sum + (item.rate * item.selectedVar * item.qty), 0);
+  const dc = Number(locationSelect.value) || 0;
+  const grand = total + dc;
+
+  if (cartData.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  alert(`Proceeding to checkout\nTotal: Rs ${total}\nDelivery: Rs ${dc}\nGrand Total: Rs ${grand}`);
+});
+
+    function removeFromCart(index) {
+      cartData.splice(index, 1);
+      renderCart();
+    }
+    function toggleCart(forceOpen = false) {
+      if (forceOpen) {
+        cart.classList.add("open");
+      } else {
+        cart.classList.toggle("open");
+      }
+    }
+
+    // Mobile menu toggle
+    document.querySelector(".hamburger").onclick = () => {
+      document.querySelector("nav").classList.toggle("show");
+    };
+
+    // Announcement auto slide
+    const texts = document.querySelectorAll(".announcement span");
+    let idx = 0;
+    setInterval(() => {
+      texts.forEach((t, i) => t.classList.toggle("active", i === idx));
+      idx = (idx + 1) % texts.length;
+    }, 4000);
+
+    // Search function with dropdown
+    search.addEventListener("input", e => {
+      const value = e.target.value.toLowerCase();
+      if (!value) {
+        suggestions.style.display = "none";
+        renderProducts(products);
+        return;
+      }
+      const filtered = products.filter(p => p.name.toLowerCase().includes(value));
+      renderProducts(filtered);
+
+      suggestions.innerHTML = "";
+      filtered.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.innerHTML = `<img src="${p.img}" alt="${p.name}"> ${p.name}`;
+        div.onclick = () => {
+          search.value = p.name;
+          suggestions.style.display = "none";
+          renderProducts([p]);
+        };
+        suggestions.appendChild(div);
+      });
+      suggestions.style.display = filtered.length ? "block" : "none";
+    });
+
+   // Clock
+function updateClock() {
+  const now = new Date();
+  const date = now.toLocaleDateString();
+
+  // force 12-hour format
+  const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+
+  document.getElementById("clock").textContent = time + " | " + date;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Clock
+function updateClock() {
+  const now = new Date();
+
+  // time (12-hour format with seconds)
+  const time = now.toLocaleTimeString([], { 
+    hour: "2-digit", 
+    minute: "2-digit", 
+    second: "2-digit", 
+    hour12: true 
+  });
+
+  // date in words with 2-digit day
+  const day = String(now.getDate()).padStart(2, "0"); // always 2 digits
+  const month = now.toLocaleString("en-US", { month: "short" }); 
+  const year = now.getFullYear();
+  const date = `${day} ${month} ${year}`;
+
+  document.getElementById("clock").innerHTML = `
+    <div style="font-size:20px; font-weight:bold;">${time}</div>
+    <div style="font-size:16px;">${date}</div>
+  `;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+// Sliding banner
+const bannerImages = ["b1.png", "b2.png", "b3.png"]; // replace with your images
+let bannerIndex = 0;
+
+function changeBanner() {
+  bannerIndex = (bannerIndex + 1) % bannerImages.length;
+  document.getElementById("banner-img").src = bannerImages[bannerIndex];
+}
+
+setInterval(changeBanner, 2000); // change every 4 seconds
+
+  const locationSelect = document.getElementById("locationSelect");
+  const deliveryCharge = document.getElementById("deliveryCharge");
+
+  locationSelect.addEventListener("change", () => {
+    const charge = locationSelect.value;
+    deliveryCharge.textContent = charge 
+      ? `Delivery Charges: Rs. ${charge}` 
+      : "Delivery Charges: --";
+  });
+
+// --- Validate area before adding to cart ---
+function addToCart(i) {
+  if (!locationSelect.value) {
+    alert("Please select area before adding items to cart.");
+    return;
+  }
+  const p = products[i];
+  const price = p.rate * p.selectedVar * p.qty;
+  cartData.push({ ...p, price });
+  renderCart();
+  toggleCart(true);
+}
+
+// --- Update Cart Render with DC and Final Total ---
+function renderCart() {
+  cartItems.innerHTML = "";
+  let total = 0;
+  cartData.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "cart-item";
+    const price = item.rate * item.selectedVar * item.qty;
+    total += price;
+    row.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <span>${item.name} (${item.selectedVar}kg × ${item.qty}) = Rs ${price}</span>
+      <button onclick="removeFromCart(${index})">Delete</button>
+    `;
+    cartItems.appendChild(row);
+  });
+
+  let dc = parseInt(locationSelect.value || 0);
+  cartTotal.textContent = "Total: Rs " + total;
+  document.getElementById("cart-dc").textContent = "Delivery Charges: Rs " + dc;
+  document.getElementById("cart-final").textContent = "Final Total: Rs " + (total + dc);
+  cartCount.textContent = cartData.length;
+}
+
+// --- Checkout button ---
+document.getElementById("checkoutBtn").onclick = () => {
+  document.getElementById("userFormModal").style.display = "flex";
+};
+
+  </script>
+</body>
+</html>
+
+
